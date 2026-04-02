@@ -1,0 +1,387 @@
+{
+  "name": "Bot Réservation Restaurant",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reservation",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -368,
+        -80
+      ],
+      "id": "4052c05b-c4a2-453a-ba67-d50f7172eba9",
+      "name": "Webhook",
+      "webhookId": "b4691ac7-a2ce-4b7d-a750-20e9b3fcd8bb"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6e53b2e-efc5-499b-a7ad-d39f29579be7",
+              "name": "client",
+              "value": "={{ $json.body.client }}",
+              "type": "string"
+            },
+            {
+              "id": "86ca5e02-1da3-45fd-ba84-84487acfbf40",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "3fb488bf-398a-43ff-a67c-a23139f8835c",
+              "name": "personnes",
+              "value": "={{ $json.body.personnes }}",
+              "type": "string"
+            },
+            {
+              "id": "be6ca685-ab3d-4468-9350-d76ea44036ac",
+              "name": "date_resa",
+              "value": "={{ $json.body.date }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        -80
+      ],
+      "id": "e57b9f55-d0ac-4ae2-a860-75ff4d109ba0",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1J4AfsSk6_I1SPCxJvRWaeftRW3xfKT-FIN3DpK90lGg",
+          "mode": "list",
+          "cachedResultName": "n8n projets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J4AfsSk6_I1SPCxJvRWaeftRW3xfKT-FIN3DpK90lGg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 250723154,
+          "mode": "list",
+          "cachedResultName": "Capacite",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J4AfsSk6_I1SPCxJvRWaeftRW3xfKT-FIN3DpK90lGg/edit#gid=250723154"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "date",
+              "lookupValue": "={{ $('Edit Fields').item.json.date_resa }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        256,
+        -80
+      ],
+      "id": "18ec5168-e2d0-4693-95d9-64eac0b405fb",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "j3wHimjYrX3HoH6S",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e3830138-e962-429c-bcc1-b80b57f95efa",
+              "leftValue": "={{ $json.places_disponibles }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        464,
+        -80
+      ],
+      "id": "520c5311-5dcb-4043-8383-4316a369ed43",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.email }}",
+        "subject": "=✅ Réservation confirmée - {{ $('Edit Fields').item.json.date_resa }}",
+        "message": "=Bonjour {{ $('Edit Fields').item.json.client }},  Votre réservation est confirmée ! 🎉  Détails : - Date : {{ $('Edit Fields').item.json.date_resa }} - Nombre de personnes : {{ $('Edit Fields').item.json.personnes }}  Nous vous attendons avec plaisir !",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        -176
+      ],
+      "id": "977ba9f2-9b72-42a1-819a-10626e804232",
+      "name": "Send a message",
+      "webhookId": "3df60ffb-ec7c-4bf1-b7ae-080d55f09f1f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3svxjR6vWjwURhyj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.email }}",
+        "subject": "=❌ Réservation non disponible - {{ $('Edit Fields').item.json.date_resa }}",
+        "message": "=Bonjour {{ $('Edit Fields').item.json.client }},  Nous sommes désolés, mais nous n'avons plus de places disponibles pour le {{ $('Edit Fields').item.json.date_resa }}.  Veuillez choisir une autre date. Nous nous excusons pour la gêne.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        16
+      ],
+      "id": "5e364d2b-0524-470e-bf83-0ca83091eef4",
+      "name": "Send a message1",
+      "webhookId": "7a98709f-2486-4d55-8ab9-e515dff865d8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3svxjR6vWjwURhyj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "5186657264",
+        "text": "=🍽️ NOUVELLE RÉSERVATION !  Client : {{ $('Edit Fields').item.json.client }} Date : {{ $('Edit Fields').item.json.date_resa }} Personnes : {{ $('Edit Fields').item.json.personnes }} Email : {{ $('Edit Fields').item.json.email }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        -176
+      ],
+      "id": "24cf5843-5353-4c37-917a-7c1568f2213a",
+      "name": "Send a text message",
+      "webhookId": "96e8336b-5d99-4f8f-98b2-e40583476132",
+      "credentials": {
+        "telegramApi": {
+          "id": "ieP01E2ksZOfP9WZ",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1J4AfsSk6_I1SPCxJvRWaeftRW3xfKT-FIN3DpK90lGg",
+          "mode": "list",
+          "cachedResultName": "n8n projets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J4AfsSk6_I1SPCxJvRWaeftRW3xfKT-FIN3DpK90lGg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 567573732,
+          "mode": "list",
+          "cachedResultName": "Reservations",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1J4AfsSk6_I1SPCxJvRWaeftRW3xfKT-FIN3DpK90lGg/edit#gid=567573732"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $json.date_resa }}",
+            "client": "={{ $json.client }}",
+            "email": "={{ $json.email }}",
+            "personnes": "={{ $json.personnes }}",
+            "statut": "En attente"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "client",
+              "displayName": "client",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "personnes",
+              "displayName": "personnes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "statut",
+              "displayName": "statut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        48,
+        -80
+      ],
+      "id": "db6f9735-dd77-4db8-b10a-0be5fed3c18b",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "j3wHimjYrX3HoH6S",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "01a97e92-eca9-4f30-a13a-69379b024052",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b8254975fa9435c6ac988d206ba09626b706a53488574c99dc5ebdf46dc0b7f0"
+  },
+  "id": "Jp0tAGqhQCrcq2w2",
+  "tags": []
+}
